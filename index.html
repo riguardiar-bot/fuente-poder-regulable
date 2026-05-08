@@ -1,1265 +1,1784 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fuente de Poder Regulable | Proyecto de Electrónica Analógica</title>
-  <meta name="description" content="Proyecto académico de Electrónica Analógica: fuente de poder regulable basada en fuente ATX y regulador LM317 para aplicaciones educativas y de laboratorio." />
-  <meta name="keywords" content="fuente de poder regulable, LM317, ATX, electrónica analógica, proyecto UMG, fuente DC regulable" />
-  <meta name="author" content="Roberto Alejandro Iguardia Rosales" />
-
-  <style>
-    :root {
-      --primary: #0b4f8a;
-      --primary-dark: #073763;
-      --secondary: #00a6d6;
-      --accent: #ffb703;
-      --bg: #f5f7fb;
-      --card: #ffffff;
-      --text: #1d2939;
-      --muted: #667085;
-      --line: #d0d5dd;
-      --success: #12b76a;
-      --danger: #d92d20;
-      --shadow: 0 18px 40px rgba(16, 24, 40, 0.12);
-      --radius: 22px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    img {
-      max-width: 100%;
-      display: block;
-    }
-
-    .container {
-      width: min(1150px, 92%);
-      margin: 0 auto;
-    }
-
-    .topbar {
-      background: #071a2f;
-      color: white;
-      font-size: 0.9rem;
-      padding: 0.55rem 0;
-    }
-
-    .topbar-content {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(208, 213, 221, 0.8);
-    }
-
-    .navbar {
-      height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.8rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      display: grid;
-      place-items: center;
-      color: white;
-      box-shadow: var(--shadow);
-    }
-
-    .brand small {
-      display: block;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.75rem;
-    }
-
-    nav ul {
-      display: flex;
-      list-style: none;
-      gap: 1.2rem;
-      align-items: center;
-    }
-
-    nav a {
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.94rem;
-    }
-
-    nav a:hover {
-      color: var(--primary);
-    }
-
-    .menu-btn {
-      display: none;
-      border: 0;
-      background: var(--primary);
-      color: white;
-      padding: 0.7rem 0.9rem;
-      border-radius: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.9rem 1.2rem;
-      border-radius: 14px;
-      font-weight: 800;
-      transition: 0.2s ease;
-      border: 1px solid transparent;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-      box-shadow: 0 12px 25px rgba(11, 79, 138, 0.25);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      background: var(--primary-dark);
-    }
-
-    .btn-outline {
-      border-color: var(--line);
-      color: var(--primary-dark);
-      background: white;
-    }
-
-    .btn-outline:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-      transform: translateY(-2px);
-    }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 10% 10%, rgba(0, 166, 214, 0.16), transparent 28%),
-        radial-gradient(circle at 90% 20%, rgba(255, 183, 3, 0.18), transparent 30%),
-        linear-gradient(135deg, #ffffff 0%, #eef6ff 100%);
-      padding: 5rem 0 4rem;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      align-items: center;
-      gap: 3rem;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: #e6f4ff;
-      color: var(--primary-dark);
-      padding: 0.45rem 0.8rem;
-      border: 1px solid #b9e6ff;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.86rem;
-      margin-bottom: 1.2rem;
-    }
-
-    .hero h1 {
-      font-size: clamp(2.3rem, 5vw, 4.6rem);
-      line-height: 1.05;
-      color: #071a2f;
-      margin-bottom: 1.2rem;
-      letter-spacing: -0.05em;
-    }
-
-    .hero h1 span {
-      color: var(--primary);
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 1.1rem;
-      max-width: 680px;
-      margin-bottom: 1.6rem;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.9rem;
-      margin-bottom: 1.8rem;
-    }
-
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(120px, 1fr));
-      gap: 0.9rem;
-      max-width: 620px;
-    }
-
-    .stat {
-      background: rgba(255, 255, 255, 0.8);
-      border: 1px solid rgba(208, 213, 221, 0.8);
-      border-radius: 18px;
-      padding: 1rem;
-    }
-
-    .stat strong {
-      display: block;
-      color: var(--primary-dark);
-      font-size: 1.3rem;
-      line-height: 1.1;
-    }
-
-    .stat span {
-      color: var(--muted);
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .product-card {
-      background: var(--card);
-      border: 1px solid rgba(208, 213, 221, 0.8);
-      border-radius: 32px;
-      padding: 1.2rem;
-      box-shadow: var(--shadow);
-      position: relative;
-    }
-
-    .device {
-      min-height: 430px;
-      border-radius: 24px;
-      background:
-        linear-gradient(145deg, #182230, #344054),
-        repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 16px);
-      position: relative;
-      overflow: hidden;
-      padding: 2rem;
-      color: white;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .device:before {
-      content: "";
-      position: absolute;
-      width: 280px;
-      height: 280px;
-      border-radius: 50%;
-      background: rgba(0, 166, 214, 0.2);
-      top: -100px;
-      right: -80px;
-    }
-
-    .device-top {
-      position: relative;
-      display: flex;
-      justify-content: space-between;
-      align-items: start;
-      gap: 1rem;
-    }
-
-    .device-title strong {
-      display: block;
-      font-size: 1.4rem;
-    }
-
-    .device-title span {
-      color: #cbd5e1;
-      font-size: 0.92rem;
-    }
-
-    .display {
-      position: relative;
-      background: #061019;
-      border: 2px solid #475467;
-      border-radius: 18px;
-      padding: 1rem;
-      margin: 2rem 0;
-      box-shadow: inset 0 0 20px rgba(0,0,0,.5);
-    }
-
-    .display .voltage {
-      font-family: "Courier New", monospace;
-      font-size: clamp(2.5rem, 6vw, 4rem);
-      color: #46ff90;
-      text-shadow: 0 0 18px rgba(70, 255, 144, 0.55);
-      letter-spacing: -0.08em;
-    }
-
-    .display small {
-      color: #98a2b3;
-      font-weight: 700;
-    }
-
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.2rem;
-      position: relative;
-    }
-
-    .knob-area,
-    .terminal-area {
-      background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.14);
-      padding: 1rem;
-      border-radius: 18px;
-    }
-
-    .knob {
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #e4e7ec, #667085 55%, #344054);
-      border: 6px solid #0c111d;
-      margin: 0.4rem auto;
-      position: relative;
-    }
-
-    .knob:after {
-      content: "";
-      position: absolute;
-      width: 6px;
-      height: 28px;
-      background: var(--accent);
-      border-radius: 99px;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-
-    .terminals {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin: 0.8rem 0;
-    }
-
-    .terminal {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      color: white;
-      font-weight: 900;
-      border: 4px solid rgba(255,255,255,.25);
-    }
-
-    .terminal.positive {
-      background: var(--danger);
-    }
-
-    .terminal.negative {
-      background: #101828;
-    }
-
-    .section {
-      padding: 4.5rem 0;
-    }
-
-    .section-title {
-      text-align: center;
-      max-width: 760px;
-      margin: 0 auto 2.5rem;
-    }
-
-    .section-title span {
-      color: var(--primary);
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-size: 0.85rem;
-    }
-
-    .section-title h2 {
-      color: #071a2f;
-      font-size: clamp(2rem, 3.8vw, 3.1rem);
-      line-height: 1.1;
-      margin: 0.5rem 0 0.8rem;
-      letter-spacing: -0.04em;
-    }
-
-    .section-title p {
-      color: var(--muted);
-      font-size: 1.05rem;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.2rem;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid rgba(208, 213, 221, 0.8);
-      border-radius: var(--radius);
-      padding: 1.4rem;
-      box-shadow: 0 10px 28px rgba(16, 24, 40, 0.06);
-    }
-
-    .card-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 16px;
-      display: grid;
-      place-items: center;
-      background: #e6f4ff;
-      color: var(--primary);
-      font-size: 1.4rem;
-      margin-bottom: 1rem;
-    }
-
-    .card h3 {
-      margin-bottom: 0.5rem;
-      color: #071a2f;
-      font-size: 1.2rem;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.96rem;
-    }
-
-    .split {
-      display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
-      gap: 2rem;
-      align-items: center;
-    }
-
-    .feature-list {
-      display: grid;
-      gap: 1rem;
-    }
-
-    .feature {
-      display: grid;
-      grid-template-columns: 52px 1fr;
-      gap: 1rem;
-      align-items: start;
-      background: white;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 1rem;
-    }
-
-    .feature-number {
-      width: 52px;
-      height: 52px;
-      display: grid;
-      place-items: center;
-      border-radius: 16px;
-      background: var(--primary);
-      color: white;
-      font-weight: 900;
-    }
-
-    .feature h3 {
-      color: #071a2f;
-      margin-bottom: 0.25rem;
-    }
-
-    .feature p {
-      color: var(--muted);
-    }
-
-    .diagram {
-      background: #071a2f;
-      color: white;
-      border-radius: 30px;
-      padding: 1.6rem;
-      box-shadow: var(--shadow);
-    }
-
-    .diagram h3 {
-      margin-bottom: 1rem;
-    }
-
-    .flow {
-      display: grid;
-      gap: 0.8rem;
-    }
-
-    .flow-item {
-      background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 16px;
-      padding: 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .flow-item strong {
-      color: #fff;
-    }
-
-    .flow-item span {
-      color: #cbd5e1;
-      font-size: 0.9rem;
-    }
-
-    .arrow-down {
-      text-align: center;
-      color: var(--accent);
-      font-weight: 900;
-    }
-
-    .specs {
-      background: linear-gradient(135deg, #071a2f, #0b4f8a);
-      color: white;
-    }
-
-    .specs .section-title h2,
-    .specs .section-title span {
-      color: white;
-    }
-
-    .specs .section-title p {
-      color: #d0e6ff;
-    }
-
-    .spec-table {
-      width: 100%;
-      border-collapse: collapse;
-      overflow: hidden;
-      border-radius: 22px;
-      background: white;
-      color: var(--text);
-      box-shadow: var(--shadow);
-    }
-
-    .spec-table th,
-    .spec-table td {
-      padding: 1rem;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-    }
-
-    .spec-table th {
-      background: #e6f4ff;
-      color: var(--primary-dark);
-      width: 36%;
-    }
-
-    .spec-table tr:last-child th,
-    .spec-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .materials-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1rem;
-    }
-
-    .material {
-      background: white;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 1rem;
-      min-height: 125px;
-    }
-
-    .material strong {
-      display: block;
-      color: var(--primary-dark);
-      margin-bottom: 0.4rem;
-    }
-
-    .material span {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .gallery {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr 0.8fr;
-      grid-template-rows: 230px 230px;
-      gap: 1rem;
-    }
-
-    .gallery-item {
-      background:
-        linear-gradient(135deg, rgba(11,79,138,.9), rgba(0,166,214,.7)),
-        repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 1px, transparent 1px 14px);
-      border-radius: 24px;
-      color: white;
-      padding: 1.2rem;
-      display: flex;
-      align-items: end;
-      border: 1px solid rgba(208, 213, 221, 0.8);
-      overflow: hidden;
-      position: relative;
-    }
-
-    .gallery-item.large {
-      grid-row: span 2;
-    }
-
-    .gallery-item:after {
-      content: "Reemplazar por foto real";
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      background: rgba(255,255,255,.18);
-      padding: 0.3rem 0.55rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 800;
-    }
-
-    .gallery-item h3 {
-      position: relative;
-      z-index: 2;
-      font-size: 1.3rem;
-    }
-
-    .safety-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-    }
-
-    .safety {
-      display: flex;
-      gap: 1rem;
-      align-items: flex-start;
-      background: white;
-      border: 1px solid var(--line);
-      padding: 1rem;
-      border-radius: 18px;
-    }
-
-    .safety-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      background: #fff4e5;
-      display: grid;
-      place-items: center;
-      flex: 0 0 auto;
-    }
-
-    .cta {
-      padding: 4rem 0;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(255,183,3,.22), transparent 25%),
-        linear-gradient(135deg, var(--primary-dark), #071a2f);
-      color: white;
-      text-align: center;
-    }
-
-    .cta h2 {
-      font-size: clamp(2rem, 4vw, 3rem);
-      line-height: 1.1;
-      margin-bottom: 1rem;
-    }
-
-    .cta p {
-      color: #d0e6ff;
-      max-width: 720px;
-      margin: 0 auto 1.6rem;
-    }
-
-    footer {
-      background: #071a2f;
-      color: white;
-      padding: 2rem 0;
-      border-top: 1px solid rgba(255,255,255,.12);
-    }
-
-    .footer-content {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      color: #cbd5e1;
-      font-size: 0.95rem;
-    }
-
-    .footer-content strong {
-      color: white;
-    }
-
-    @media (max-width: 920px) {
-      .hero-grid,
-      .split {
-        grid-template-columns: 1fr;
-      }
-
-      .cards-grid,
-      .materials-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .gallery {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .gallery-item.large {
-        grid-row: span 1;
-      }
-
-      nav ul {
-        display: none;
-        position: absolute;
-        top: 76px;
-        left: 0;
-        right: 0;
-        background: white;
-        padding: 1rem 4%;
-        border-bottom: 1px solid var(--line);
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      nav ul.open {
-        display: flex;
-      }
-
-      .menu-btn {
-        display: inline-flex;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .topbar-content {
-        font-size: 0.8rem;
-      }
-
-      .hero {
-        padding: 3rem 0;
-      }
-
-      .hero-stats,
-      .cards-grid,
-      .materials-grid,
-      .safety-grid,
-      .gallery {
-        grid-template-columns: 1fr;
-      }
-
-      .controls {
-        grid-template-columns: 1fr;
-      }
-
-      .device {
-        min-height: auto;
-      }
-
-      .navbar {
-        height: 70px;
-      }
-
-      nav ul {
-        top: 70px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Fuente de Poder Regulable de Corriente Directa basada en Fuente ATX y Regulador LM317. Proyecto del curso de Electrónica Analógica.">
+<title>Fuente de Poder Regulable | Electrónica Analógica</title>
+<style>
+/* ====== VARIABLES Y RESETEO ====== */
+:root{
+  --c-primary:#0a1f3d;
+  --c-primary-2:#102a4f;
+  --c-deep:#06132a;
+  --c-blue:#1e40af;
+  --c-cyan:#38bdf8;
+  --c-cyan-2:#0ea5e9;
+  --c-bg:#f5f8fc;
+  --c-card:#ffffff;
+  --c-text:#0f172a;
+  --c-text-soft:#475569;
+  --c-text-muted:#94a3b8;
+  --c-border:#e2e8f0;
+  --c-display:#4ade80;
+  --c-display-glow:rgba(74,222,128,0.55);
+  --c-warning:#facc15;
+  --c-success:#22c55e;
+  --c-danger:#ef4444;
+  --shadow-sm:0 1px 2px rgba(10,31,61,.06), 0 1px 3px rgba(10,31,61,.08);
+  --shadow-md:0 6px 14px -4px rgba(10,31,61,.12), 0 3px 6px -2px rgba(10,31,61,.08);
+  --shadow-lg:0 18px 40px -12px rgba(10,31,61,.22), 0 8px 16px -8px rgba(10,31,61,.14);
+  --shadow-glow:0 0 0 1px rgba(56,189,248,.15), 0 10px 30px -8px rgba(56,189,248,.35);
+  --r-sm:10px;
+  --r-md:16px;
+  --r-lg:24px;
+  --r-xl:32px;
+  --t:.3s cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',Arial,Helvetica,sans-serif;
+  color:var(--c-text);
+  background:var(--c-bg);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+
+/* ====== UTILIDADES ====== */
+.container{
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+  padding:0 24px;
+}
+.section{padding:96px 0;position:relative}
+.section-tag{
+  display:inline-block;
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--c-cyan-2);
+  background:rgba(56,189,248,.1);
+  padding:6px 14px;
+  border-radius:999px;
+  margin-bottom:16px;
+}
+.section-title{
+  font-size:clamp(1.8rem,3.4vw,2.6rem);
+  font-weight:800;
+  color:var(--c-primary);
+  letter-spacing:-.02em;
+  line-height:1.15;
+  margin-bottom:14px;
+}
+.section-subtitle{
+  font-size:1.05rem;
+  color:var(--c-text-soft);
+  max-width:680px;
+  margin-bottom:48px;
+}
+.section-header{margin-bottom:8px}
+
+/* ====== NAVEGACIÓN ====== */
+.navbar{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:1000;
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid transparent;
+  transition:var(--t);
+}
+.navbar.scrolled{
+  background:rgba(255,255,255,.95);
+  border-bottom-color:var(--c-border);
+  box-shadow:var(--shadow-sm);
+}
+.nav-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:72px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:800;
+  color:var(--c-primary);
+  font-size:1.05rem;
+}
+.brand-logo{
+  width:38px;height:38px;
+  border-radius:10px;
+  background:linear-gradient(135deg,var(--c-primary) 0%,var(--c-cyan-2) 100%);
+  display:grid;
+  place-items:center;
+  color:#fff;
+  font-weight:900;
+  box-shadow:var(--shadow-md);
+  position:relative;
+  overflow:hidden;
+}
+.brand-logo::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at 30% 20%, rgba(255,255,255,.4), transparent 50%);
+}
+.brand-logo span{position:relative;z-index:1;font-size:.9rem;letter-spacing:-.04em}
+.brand-text small{
+  display:block;
+  font-size:.7rem;
+  color:var(--c-text-muted);
+  font-weight:500;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+}
+.nav-menu{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  list-style:none;
+}
+.nav-menu a{
+  display:block;
+  padding:10px 14px;
+  border-radius:8px;
+  font-size:.93rem;
+  font-weight:500;
+  color:var(--c-text-soft);
+  transition:var(--t);
+}
+.nav-menu a:hover{color:var(--c-primary);background:rgba(10,31,61,.05)}
+.nav-toggle{
+  display:none;
+  width:42px;height:42px;
+  border-radius:10px;
+  background:var(--c-primary);
+  color:#fff;
+  align-items:center;
+  justify-content:center;
+}
+.nav-toggle span{
+  width:18px;height:2px;background:#fff;
+  position:relative;border-radius:2px;
+  transition:var(--t);
+}
+.nav-toggle span::before,
+.nav-toggle span::after{
+  content:"";position:absolute;left:0;
+  width:18px;height:2px;background:#fff;border-radius:2px;
+  transition:var(--t);
+}
+.nav-toggle span::before{top:-6px}
+.nav-toggle span::after{top:6px}
+.nav-toggle.active span{background:transparent}
+.nav-toggle.active span::before{top:0;transform:rotate(45deg)}
+.nav-toggle.active span::after{top:0;transform:rotate(-45deg)}
+
+/* ====== HERO ====== */
+.hero{
+  min-height:100vh;
+  position:relative;
+  padding:120px 0 80px;
+  background:
+    radial-gradient(ellipse at 80% 20%, rgba(56,189,248,.15), transparent 60%),
+    radial-gradient(ellipse at 10% 80%, rgba(30,64,175,.18), transparent 55%),
+    linear-gradient(180deg,#06132a 0%,#0a1f3d 60%,#102a4f 100%);
+  color:#e2e8f0;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+}
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(56,189,248,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.06) 1px,transparent 1px);
+  background-size:50px 50px;
+  mask-image:radial-gradient(ellipse at center, #000 40%, transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse at center, #000 40%, transparent 80%);
+  pointer-events:none;
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  gap:64px;
+  align-items:center;
+  position:relative;
+  z-index:1;
+}
+.hero-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-size:.78rem;
+  font-weight:600;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--c-cyan);
+  background:rgba(56,189,248,.1);
+  border:1px solid rgba(56,189,248,.25);
+  padding:8px 16px;
+  border-radius:999px;
+  margin-bottom:24px;
+}
+.hero-tag::before{
+  content:"";
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--c-display);
+  box-shadow:0 0 8px var(--c-display);
+  animation:pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.5;transform:scale(.85)}
+}
+.hero-title{
+  font-size:clamp(2.2rem,5vw,4rem);
+  font-weight:800;
+  letter-spacing:-.025em;
+  line-height:1.05;
+  color:#fff;
+  margin-bottom:20px;
+}
+.hero-title .accent{
+  background:linear-gradient(135deg,#38bdf8 0%,#4ade80 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.hero-subtitle{
+  font-size:1.1rem;
+  color:#cbd5e1;
+  max-width:540px;
+  margin-bottom:36px;
+  line-height:1.7;
+}
+.hero-actions{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-bottom:48px;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 26px;
+  border-radius:12px;
+  font-weight:600;
+  font-size:.95rem;
+  transition:var(--t);
+  position:relative;
+  overflow:hidden;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#38bdf8 0%,#0ea5e9 100%);
+  color:#06132a;
+  box-shadow:0 8px 20px -6px rgba(56,189,248,.5);
+}
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 28px -6px rgba(56,189,248,.6);
+}
+.btn-secondary{
+  background:rgba(255,255,255,.08);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(10px);
+}
+.btn-secondary:hover{
+  background:rgba(255,255,255,.14);
+  transform:translateY(-2px);
+}
+.btn .arrow{
+  display:inline-block;
+  transition:var(--t);
+}
+.btn:hover .arrow{transform:translateX(4px)}
+
+.hero-stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  max-width:520px;
+  padding-top:32px;
+  border-top:1px solid rgba(255,255,255,.1);
+}
+.stat-num{
+  font-size:1.6rem;
+  font-weight:800;
+  color:#fff;
+  letter-spacing:-.02em;
+}
+.stat-num small{font-size:.85rem;color:var(--c-cyan);font-weight:600}
+.stat-label{
+  font-size:.75rem;
+  color:#94a3b8;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-top:4px;
+}
+
+/* ====== DISPOSITIVO 3D EN CSS ====== */
+.device-wrap{
+  position:relative;
+  display:grid;
+  place-items:center;
+  perspective:1200px;
+}
+.device{
+  width:100%;
+  max-width:440px;
+  background:linear-gradient(160deg,#1e293b 0%,#0f172a 100%);
+  border-radius:24px;
+  padding:32px 28px 28px;
+  box-shadow:
+    0 30px 60px -15px rgba(0,0,0,.5),
+    0 0 0 1px rgba(56,189,248,.15),
+    inset 0 1px 0 rgba(255,255,255,.08);
+  position:relative;
+  transform:rotateY(-8deg) rotateX(4deg);
+  animation:floatDevice 6s ease-in-out infinite;
+}
+@keyframes floatDevice{
+  0%,100%{transform:rotateY(-8deg) rotateX(4deg) translateY(0)}
+  50%{transform:rotateY(-6deg) rotateX(2deg) translateY(-10px)}
+}
+.device::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:24px;
+  background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.04) 50%,transparent 70%);
+  pointer-events:none;
+}
+.device-label{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+  color:#94a3b8;
+  font-size:.7rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  font-weight:600;
+}
+.device-label::before{
+  content:"DC POWER";
+  color:#cbd5e1;
+}
+.device-label::after{
+  content:"LM317";
+  color:var(--c-cyan);
+}
+.device-display{
+  background:#020617;
+  border-radius:12px;
+  padding:22px 24px;
+  margin-bottom:24px;
+  border:2px solid #0f172a;
+  box-shadow:
+    inset 0 0 30px rgba(74,222,128,.08),
+    inset 0 2px 6px rgba(0,0,0,.6);
+  position:relative;
+  overflow:hidden;
+}
+.device-display::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    rgba(74,222,128,.03) 0,
+    rgba(74,222,128,.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events:none;
+}
+.display-mini{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  font-family:'Courier New',monospace;
+  font-size:.7rem;
+  color:rgba(74,222,128,.5);
+  margin-bottom:4px;
+  letter-spacing:.1em;
+}
+.voltage-value{
+  font-family:'Courier New','Lucida Console',monospace;
+  font-size:3rem;
+  font-weight:700;
+  color:var(--c-display);
+  text-shadow:
+    0 0 8px var(--c-display-glow),
+    0 0 16px var(--c-display-glow);
+  letter-spacing:.05em;
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  transition:opacity .25s ease;
+}
+.voltage-unit{
+  font-size:1.4rem;
+  color:rgba(74,222,128,.85);
+}
+.device-controls{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  align-items:center;
+  margin-bottom:24px;
+}
+.knob-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+}
+.knob{
+  width:88px;height:88px;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 35% 30%, #475569 0%,#1e293b 60%,#020617 100%);
+  position:relative;
+  box-shadow:
+    0 8px 20px rgba(0,0,0,.5),
+    inset 0 2px 4px rgba(255,255,255,.1),
+    inset 0 -4px 8px rgba(0,0,0,.4);
+  transform:rotate(-30deg);
+  animation:knobTurn 8s ease-in-out infinite;
+}
+@keyframes knobTurn{
+  0%,100%{transform:rotate(-50deg)}
+  25%{transform:rotate(20deg)}
+  50%{transform:rotate(60deg)}
+  75%{transform:rotate(-10deg)}
+}
+.knob::before{
+  content:"";
+  position:absolute;
+  top:8px;left:50%;
+  width:4px;height:18px;
+  background:var(--c-cyan);
+  border-radius:2px;
+  transform:translateX(-50%);
+  box-shadow:0 0 8px var(--c-cyan);
+}
+.knob::after{
+  content:"";
+  position:absolute;
+  inset:14px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#334155,#0f172a);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.1);
+}
+.knob-label{
+  font-size:.65rem;
+  color:#64748b;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  font-weight:600;
+}
+.terminals{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.terminal{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:rgba(0,0,0,.3);
+  padding:8px 12px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.05);
+}
+.terminal-dot{
+  width:24px;height:24px;
+  border-radius:50%;
+  position:relative;
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,.4),
+    inset 0 -2px 4px rgba(255,255,255,.2);
+}
+.terminal-dot::after{
+  content:"";
+  position:absolute;
+  top:50%;left:50%;
+  width:8px;height:8px;
+  background:#020617;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+.terminal-dot.pos{background:radial-gradient(circle at 30% 30%, #f87171, #b91c1c)}
+.terminal-dot.neg{background:radial-gradient(circle at 30% 30%, #475569, #0f172a)}
+.terminal-text{
+  font-size:.7rem;
+  color:#cbd5e1;
+  font-weight:600;
+  letter-spacing:.05em;
+}
+.terminal-text small{
+  display:block;
+  color:#64748b;
+  font-size:.6rem;
+  font-weight:500;
+}
+.device-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-top:18px;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.power-switch{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.switch{
+  width:42px;height:22px;
+  background:rgba(74,222,128,.2);
+  border-radius:999px;
+  position:relative;
+  border:1px solid rgba(74,222,128,.3);
+}
+.switch::after{
+  content:"";
+  position:absolute;
+  top:2px;right:2px;
+  width:16px;height:16px;
+  background:var(--c-display);
+  border-radius:50%;
+  box-shadow:0 0 8px var(--c-display-glow);
+}
+.power-text{
+  font-size:.7rem;
+  color:var(--c-display);
+  font-weight:700;
+  letter-spacing:.12em;
+}
+.lm317-badge{
+  font-size:.6rem;
+  color:#64748b;
+  letter-spacing:.2em;
+  font-family:'Courier New',monospace;
+}
+
+/* ====== TARJETAS ====== */
+.card{
+  background:var(--c-card);
+  border-radius:var(--r-md);
+  padding:32px;
+  box-shadow:var(--shadow-sm);
+  border:1px solid var(--c-border);
+  transition:var(--t);
+}
+.card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-lg);
+  border-color:rgba(56,189,248,.3);
+}
+
+/* ====== DESCRIPCIÓN ====== */
+.description-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:32px;
+  align-items:start;
+}
+.feature-list{
+  display:grid;
+  gap:18px;
+  margin-top:32px;
+}
+.feature-item{
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+}
+.feature-icon{
+  flex-shrink:0;
+  width:44px;height:44px;
+  border-radius:12px;
+  background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(30,64,175,.12));
+  color:var(--c-cyan-2);
+  display:grid;
+  place-items:center;
+  font-size:1.2rem;
+  font-weight:700;
+}
+.feature-text h4{
+  font-size:1.05rem;
+  font-weight:700;
+  color:var(--c-primary);
+  margin-bottom:4px;
+}
+.feature-text p{
+  color:var(--c-text-soft);
+  font-size:.94rem;
+  line-height:1.6;
+}
+
+/* ====== DIAGRAMA POR BLOQUES ====== */
+.diagram{
+  background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%);
+  border:1px solid var(--c-border);
+  border-radius:var(--r-lg);
+  padding:48px 32px;
+  position:relative;
+  overflow:hidden;
+}
+.diagram::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px);
+  background-size:24px 24px;
+  pointer-events:none;
+}
+.blocks{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  position:relative;
+  z-index:1;
+}
+.block{
+  background:#fff;
+  border:2px solid var(--c-border);
+  border-radius:var(--r-sm);
+  padding:18px 16px;
+  text-align:center;
+  min-width:130px;
+  box-shadow:var(--shadow-sm);
+  transition:var(--t);
+  position:relative;
+}
+.block:hover{
+  transform:translateY(-3px);
+  border-color:var(--c-cyan);
+  box-shadow:var(--shadow-glow);
+}
+.block-icon{
+  width:42px;height:42px;
+  margin:0 auto 10px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  font-size:1.2rem;
+  font-weight:800;
+  color:#fff;
+}
+.block:nth-child(1) .block-icon{background:linear-gradient(135deg,#1e40af,#1e3a8a)}
+.block:nth-child(3) .block-icon{background:linear-gradient(135deg,#0ea5e9,#0284c7)}
+.block:nth-child(5) .block-icon{background:linear-gradient(135deg,#facc15,#ca8a04)}
+.block:nth-child(7) .block-icon{background:linear-gradient(135deg,#a855f7,#7e22ce)}
+.block:nth-child(9) .block-icon{background:linear-gradient(135deg,#22c55e,#15803d)}
+.block-title{
+  font-size:.85rem;
+  font-weight:700;
+  color:var(--c-primary);
+  margin-bottom:2px;
+}
+.block-sub{
+  font-size:.7rem;
+  color:var(--c-text-muted);
+  font-weight:500;
+  letter-spacing:.04em;
+}
+.arrow-block{
+  color:var(--c-cyan-2);
+  font-size:1.4rem;
+  font-weight:300;
+  user-select:none;
+  animation:flow 2s ease-in-out infinite;
+}
+@keyframes flow{
+  0%,100%{opacity:.4;transform:translateX(0)}
+  50%{opacity:1;transform:translateX(4px)}
+}
+
+/* ====== ESPECIFICACIONES ====== */
+.specs-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:20px;
+}
+.spec-card{
+  background:#fff;
+  border:1px solid var(--c-border);
+  border-radius:var(--r-md);
+  padding:24px;
+  transition:var(--t);
+  position:relative;
+  overflow:hidden;
+}
+.spec-card::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;
+  width:4px;height:100%;
+  background:linear-gradient(180deg,var(--c-cyan),var(--c-cyan-2));
+  transform:scaleY(0);
+  transform-origin:top;
+  transition:var(--t);
+}
+.spec-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-lg);
+  border-color:rgba(56,189,248,.4);
+}
+.spec-card:hover::before{transform:scaleY(1)}
+.spec-label{
+  font-size:.72rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--c-text-muted);
+  font-weight:600;
+  margin-bottom:8px;
+}
+.spec-value{
+  font-size:1.3rem;
+  font-weight:700;
+  color:var(--c-primary);
+  letter-spacing:-.01em;
+}
+.spec-value .unit{
+  font-size:.85rem;
+  color:var(--c-text-soft);
+  font-weight:500;
+  margin-left:4px;
+}
+.spec-card.highlight{
+  background:linear-gradient(135deg,#0a1f3d 0%,#102a4f 100%);
+  color:#fff;
+  border-color:transparent;
+}
+.spec-card.highlight .spec-label{color:var(--c-cyan)}
+.spec-card.highlight .spec-value{color:#fff}
+.spec-card.highlight::before{background:var(--c-display)}
+
+/* ====== MATERIALES ====== */
+.materials-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:18px;
+}
+.material{
+  background:#fff;
+  border:1px solid var(--c-border);
+  border-radius:var(--r-md);
+  padding:22px 18px;
+  text-align:center;
+  transition:var(--t);
+  position:relative;
+}
+.material:hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:var(--shadow-md);
+  border-color:var(--c-cyan);
+}
+.material-icon{
+  width:54px;height:54px;
+  margin:0 auto 14px;
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(56,189,248,.1),rgba(30,64,175,.1));
+  display:grid;
+  place-items:center;
+  font-size:1.5rem;
+  transition:var(--t);
+}
+.material:hover .material-icon{
+  background:linear-gradient(135deg,var(--c-cyan),var(--c-cyan-2));
+  color:#fff;
+  transform:rotate(-6deg) scale(1.05);
+}
+.material-name{
+  font-size:.92rem;
+  font-weight:600;
+  color:var(--c-primary);
+  margin-bottom:2px;
+}
+.material-num{
+  font-size:.7rem;
+  color:var(--c-text-muted);
+  font-weight:500;
+  letter-spacing:.08em;
+}
+
+/* ====== GALERÍA ====== */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+}
+.gallery-item{
+  aspect-ratio:4/3;
+  border-radius:var(--r-md);
+  background:linear-gradient(135deg,#e0e7ff 0%,#f1f5f9 100%);
+  border:2px dashed #cbd5e1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:24px;
+  position:relative;
+  overflow:hidden;
+  transition:var(--t);
+  cursor:pointer;
+}
+.gallery-item:hover{
+  border-color:var(--c-cyan);
+  background:linear-gradient(135deg,#dbeafe 0%,#e0f2fe 100%);
+  transform:translateY(-4px);
+}
+.gallery-icon{
+  width:60px;height:60px;
+  border-radius:14px;
+  background:#fff;
+  display:grid;
+  place-items:center;
+  font-size:1.6rem;
+  margin-bottom:14px;
+  box-shadow:var(--shadow-sm);
+}
+.gallery-label{
+  font-size:1rem;
+  font-weight:700;
+  color:var(--c-primary);
+  margin-bottom:4px;
+}
+.gallery-hint{
+  font-size:.78rem;
+  color:var(--c-text-muted);
+  letter-spacing:.05em;
+}
+.gallery-item::after{
+  content:"";
+  position:absolute;
+  top:12px;right:12px;
+  padding:4px 10px;
+  background:var(--c-warning);
+  color:var(--c-primary);
+  font-size:.65rem;
+  font-weight:700;
+  border-radius:999px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.gallery-item:nth-child(1)::after{content:"01"}
+.gallery-item:nth-child(2)::after{content:"02"}
+.gallery-item:nth-child(3)::after{content:"03"}
+.gallery-item:nth-child(4)::after{content:"04"}
+.gallery-item:nth-child(5)::after{content:"05"}
+
+/* ====== SEGURIDAD ====== */
+.safety-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:18px;
+}
+.safety-card{
+  background:#fff;
+  border-radius:var(--r-md);
+  padding:24px;
+  border:1px solid var(--c-border);
+  border-left:4px solid var(--c-warning);
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  transition:var(--t);
+}
+.safety-card:hover{
+  transform:translateX(4px);
+  box-shadow:var(--shadow-md);
+}
+.safety-icon{
+  width:40px;height:40px;
+  border-radius:10px;
+  background:rgba(250,204,21,.15);
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  color:#ca8a04;
+  font-size:1.1rem;
+  font-weight:800;
+}
+.safety-text h4{
+  font-size:1rem;
+  font-weight:700;
+  color:var(--c-primary);
+  margin-bottom:4px;
+}
+.safety-text p{
+  color:var(--c-text-soft);
+  font-size:.88rem;
+  line-height:1.55;
+}
+
+/* ====== CONCLUSIÓN ====== */
+.conclusion{
+  background:linear-gradient(135deg,#06132a 0%,#0a1f3d 50%,#102a4f 100%);
+  color:#e2e8f0;
+  border-radius:var(--r-xl);
+  padding:64px 48px;
+  position:relative;
+  overflow:hidden;
+}
+.conclusion::before{
+  content:"";
+  position:absolute;
+  top:-100px;right:-100px;
+  width:300px;height:300px;
+  background:radial-gradient(circle, rgba(56,189,248,.2), transparent 70%);
+  border-radius:50%;
+}
+.conclusion::after{
+  content:"";
+  position:absolute;
+  bottom:-100px;left:-100px;
+  width:300px;height:300px;
+  background:radial-gradient(circle, rgba(74,222,128,.15), transparent 70%);
+  border-radius:50%;
+}
+.conclusion-content{
+  position:relative;
+  z-index:1;
+  max-width:780px;
+}
+.conclusion .section-tag{
+  background:rgba(56,189,248,.15);
+  color:var(--c-cyan);
+}
+.conclusion h2{
+  font-size:clamp(1.8rem,3.4vw,2.6rem);
+  font-weight:800;
+  color:#fff;
+  margin-bottom:20px;
+  line-height:1.15;
+}
+.conclusion p{
+  color:#cbd5e1;
+  font-size:1.05rem;
+  line-height:1.75;
+  margin-bottom:16px;
+}
+.conclusion .keywords{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:32px;
+}
+.keyword{
+  display:inline-block;
+  padding:8px 16px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:999px;
+  font-size:.82rem;
+  color:#e2e8f0;
+  font-weight:500;
+}
+
+/* ====== FOOTER ====== */
+.footer{
+  background:#06132a;
+  color:#94a3b8;
+  padding:64px 0 32px;
+  border-top:1px solid rgba(56,189,248,.1);
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns:1.4fr 1fr 1fr;
+  gap:48px;
+  margin-bottom:48px;
+}
+.footer-brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:16px;
+}
+.footer-brand .brand-logo{width:44px;height:44px}
+.footer-brand strong{color:#fff;font-size:1.1rem}
+.footer-brand small{color:#64748b;font-size:.78rem;display:block;margin-top:2px}
+.footer-desc{
+  color:#94a3b8;
+  font-size:.92rem;
+  line-height:1.65;
+  max-width:380px;
+}
+.footer h5{
+  color:#fff;
+  font-size:.78rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  font-weight:700;
+  margin-bottom:18px;
+}
+.footer-info{
+  display:grid;
+  gap:10px;
+}
+.footer-info div{
+  font-size:.9rem;
+  color:#cbd5e1;
+}
+.footer-info span{
+  display:block;
+  color:#64748b;
+  font-size:.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:2px;
+}
+.footer-bottom{
+  padding-top:24px;
+  border-top:1px solid rgba(148,163,184,.1);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:16px;
+  font-size:.82rem;
+  color:#64748b;
+}
+
+/* ====== ANIMACIONES DE ENTRADA ====== */
+.reveal{
+  opacity:0;
+  transform:translateY(30px);
+  transition:opacity .8s ease, transform .8s ease;
+}
+.reveal.visible{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* ====== RESPONSIVE ====== */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:48px;text-align:center}
+  .hero-actions{justify-content:center}
+  .hero-stats{margin-left:auto;margin-right:auto}
+  .hero-tag{margin-left:auto;margin-right:auto}
+  .device-wrap{order:-1}
+  .description-grid{grid-template-columns:1fr;gap:24px}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:32px}
+  .conclusion{padding:48px 32px}
+}
+
+@media (max-width:760px){
+  .nav-toggle{display:flex}
+  .nav-menu{
+    position:fixed;
+    top:72px;
+    left:0;right:0;
+    background:#fff;
+    flex-direction:column;
+    gap:0;
+    padding:16px;
+    box-shadow:var(--shadow-lg);
+    border-top:1px solid var(--c-border);
+    transform:translateY(-110%);
+    opacity:0;
+    visibility:hidden;
+    transition:var(--t);
+  }
+  .nav-menu.active{
+    transform:translateY(0);
+    opacity:1;
+    visibility:visible;
+  }
+  .nav-menu a{
+    padding:14px 16px;
+    border-radius:8px;
+    font-size:1rem;
+  }
+  .section{padding:72px 0}
+  .hero{padding:120px 0 60px}
+  .hero-stats{grid-template-columns:1fr;gap:14px;text-align:left}
+  .blocks{flex-direction:column}
+  .arrow-block{transform:rotate(90deg)}
+  @keyframes flow{
+    0%,100%{opacity:.4;transform:rotate(90deg) translateX(0)}
+    50%{opacity:1;transform:rotate(90deg) translateX(4px)}
+  }
+  .footer-grid{grid-template-columns:1fr;gap:32px}
+  .footer-bottom{justify-content:center;text-align:center}
+  .conclusion{padding:40px 24px;border-radius:var(--r-lg)}
+  .device{transform:rotateY(0) rotateX(0)}
+  @keyframes floatDevice{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-8px)}
+  }
+}
+
+@media (max-width:480px){
+  .container{padding:0 18px}
+  .voltage-value{font-size:2.4rem}
+  .voltage-unit{font-size:1.15rem}
+  .device{padding:24px 20px 22px}
+  .device-controls{grid-template-columns:1fr;gap:24px}
+  .terminals{flex-direction:row;justify-content:center}
+  .btn{padding:12px 22px;font-size:.9rem}
+  .hero-title{font-size:2rem}
+  .gallery{grid-template-columns:1fr}
+}
+</style>
 </head>
-
 <body>
-  <div class="topbar">
-    <div class="container topbar-content">
-      <span>Proyecto de Electrónica Analógica</span>
-      <span>Universidad Mariano Gálvez de Guatemala</span>
+
+<!-- ============== NAVEGACIÓN ============== -->
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="#inicio" class="brand">
+      <div class="brand-logo"><span>FP</span></div>
+      <div class="brand-text">
+        Fuente Regulable
+        <small>LM317 • ATX</small>
+      </div>
+    </a>
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="#inicio">Inicio</a></li>
+      <li><a href="#descripcion">Descripción</a></li>
+      <li><a href="#funcionamiento">Funcionamiento</a></li>
+      <li><a href="#especificaciones">Especificaciones</a></li>
+      <li><a href="#materiales">Materiales</a></li>
+      <li><a href="#avance">Avance</a></li>
+      <li><a href="#seguridad">Seguridad</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
+      <span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============== HERO ============== -->
+<header class="hero" id="inicio">
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <span class="hero-tag">Proyecto • Electrónica Analógica 2026</span>
+      <h1 class="hero-title">
+        Fuente de Poder<br>
+        <span class="accent">Regulable</span> DC
+      </h1>
+      <p class="hero-subtitle">
+        Diseño y construcción de una fuente de corriente directa ajustable
+        basada en una fuente <strong>ATX</strong> y un regulador
+        <strong>LM317</strong>. Un dispositivo pensado para prácticas de
+        laboratorio, pruebas de circuitos y aprendizaje aplicado de electrónica.
+      </p>
+      <div class="hero-actions">
+        <a href="#funcionamiento" class="btn btn-primary">
+          Ver funcionamiento <span class="arrow">→</span>
+        </a>
+        <a href="#materiales" class="btn btn-secondary">
+          Ver materiales
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">12<small>V</small></div>
+          <div class="stat-label">Entrada DC</div>
+        </div>
+        <div>
+          <div class="stat-num">9.58<small>V</small></div>
+          <div class="stat-label">Medición</div>
+        </div>
+        <div>
+          <div class="stat-num">LM317</div>
+          <div class="stat-label">Regulador</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dispositivo simulado en CSS -->
+    <div class="device-wrap">
+      <div class="device" aria-label="Representación de la fuente regulable">
+        <div class="device-label"></div>
+        <div class="device-display">
+          <div class="display-mini">
+            <span>OUTPUT</span>
+            <span>DC</span>
+          </div>
+          <div class="voltage-value" id="voltage">
+            <span id="voltageNum">9.58</span><span class="voltage-unit">V</span>
+          </div>
+        </div>
+        <div class="device-controls">
+          <div class="knob-wrap">
+            <div class="knob"></div>
+            <div class="knob-label">Ajuste</div>
+          </div>
+          <div class="terminals">
+            <div class="terminal">
+              <div class="terminal-dot pos"></div>
+              <div class="terminal-text">+ POS<small>Salida</small></div>
+            </div>
+            <div class="terminal">
+              <div class="terminal-dot neg"></div>
+              <div class="terminal-text">– NEG<small>Tierra</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="device-footer">
+          <div class="power-switch">
+            <div class="switch"></div>
+            <span class="power-text">ON</span>
+          </div>
+          <span class="lm317-badge">UMG · 2026</span>
+        </div>
+      </div>
     </div>
   </div>
+</header>
 
-  <header>
-    <div class="container navbar">
-      <a href="#inicio" class="brand">
-        <span class="brand-icon">⚡</span>
-        <span>
-          Fuente Regulable
-          <small>ATX + LM317</small>
-        </span>
-      </a>
-
-      <nav>
-        <button class="menu-btn" id="menuBtn">Menú</button>
-        <ul id="menu">
-          <li><a href="#proyecto">Proyecto</a></li>
-          <li><a href="#funcionamiento">Funcionamiento</a></li>
-          <li><a href="#especificaciones">Especificaciones</a></li>
-          <li><a href="#materiales">Materiales</a></li>
-          <li><a href="#avance">Avance</a></li>
-          <li><a href="#seguridad">Seguridad</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero" id="inicio">
-      <div class="container hero-grid">
-        <div>
-          <div class="badge">Proyecto académico funcional</div>
-          <h1>Fuente de poder <span>regulable</span> para prácticas electrónicas</h1>
-          <p>
-            Dispositivo diseñado para obtener una salida de corriente directa ajustable a partir de una fuente ATX,
-            utilizando una etapa de regulación con LM317 para alimentar circuitos de baja potencia en laboratorio.
-          </p>
-
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#funcionamiento">Ver funcionamiento</a>
-            <a class="btn btn-outline" href="#materiales">Ver materiales</a>
-          </div>
-
-          <div class="hero-stats">
-            <div class="stat">
-              <strong>12 V DC</strong>
-              <span>Entrada base desde ATX</span>
-            </div>
-            <div class="stat">
-              <strong>LM317</strong>
-              <span>Regulador ajustable</span>
-            </div>
-            <div class="stat">
-              <strong>9.58 V</strong>
-              <span>Medición preliminar</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="product-card">
-          <div class="device" aria-label="Representación visual de la fuente regulable">
-            <div class="device-top">
-              <div class="device-title">
-                <strong>DC LAB SUPPLY</strong>
-                <span>Fuente regulable educativa</span>
-              </div>
-              <span class="badge" style="margin:0;background:rgba(255,255,255,.12);color:white;border-color:rgba(255,255,255,.2);">ON</span>
-            </div>
-
-            <div class="display">
-              <small>VOLTAJE DE SALIDA</small>
-              <div class="voltage" id="voltageDisplay">09.58V</div>
-            </div>
-
-            <div class="controls">
-              <div class="knob-area">
-                <strong>Control</strong>
-                <div class="knob"></div>
-                <small>Potenciómetro de ajuste</small>
-              </div>
-
-              <div class="terminal-area">
-                <strong>Salida DC</strong>
-                <div class="terminals">
-                  <div class="terminal positive">+</div>
-                  <div class="terminal negative">−</div>
-                </div>
-                <small>Borneras de conexión</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="proyecto">
-      <div class="container">
-        <div class="section-title">
-          <span>Descripción general</span>
-          <h2>Una herramienta práctica para alimentar circuitos de prueba</h2>
-          <p>
-            El proyecto integra una fuente ATX reutilizada con una etapa reguladora lineal para entregar una salida
-            variable, útil en prácticas de Electrónica Analógica.
-          </p>
-        </div>
-
-        <div class="cards-grid">
-          <article class="card">
-            <div class="card-icon">🔌</div>
-            <h3>Entrada desde ATX</h3>
-            <p>
-              Se utiliza la línea de 12 V de una fuente ATX como alimentación base para evitar trabajar directamente
-              con alta tensión durante el montaje académico.
-            </p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon">🎛️</div>
-            <h3>Regulación ajustable</h3>
-            <p>
-              El LM317 permite variar el voltaje de salida por medio de una resistencia fija y un potenciómetro,
-              facilitando pruebas con diferentes niveles de alimentación.
-            </p>
-          </article>
-
-          <article class="card">
-            <div class="card-icon">🧪</div>
-            <h3>Uso de laboratorio</h3>
-            <p>
-              La fuente puede utilizarse para alimentar circuitos con LED, transistores, sensores y otros módulos de
-              baja potencia durante prácticas académicas.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="funcionamiento">
-      <div class="container split">
-        <div>
-          <div class="section-title" style="text-align:left;margin:0 0 1.5rem;">
-            <span>Funcionamiento</span>
-            <h2>Etapas principales del dispositivo</h2>
-            <p>
-              La fuente ATX entrega una tensión base de corriente directa y el circuito regulador se encarga de
-              acondicionar esa tensión para obtener una salida variable y controlada.
-            </p>
-          </div>
-
-          <div class="feature-list">
-            <div class="feature">
-              <div class="feature-number">1</div>
-              <div>
-                <h3>Alimentación base</h3>
-                <p>La fuente ATX proporciona 12 V DC para alimentar la etapa reguladora.</p>
-              </div>
-            </div>
-
-            <div class="feature">
-              <div class="feature-number">2</div>
-              <div>
-                <h3>Regulación con LM317</h3>
-                <p>El regulador controla la salida a partir de una red de resistencias y potenciómetro.</p>
-              </div>
-            </div>
-
-            <div class="feature">
-              <div class="feature-number">3</div>
-              <div>
-                <h3>Filtrado y estabilidad</h3>
-                <p>Los capacitores de entrada y salida ayudan a reducir variaciones y mejorar la estabilidad.</p>
-              </div>
-            </div>
-
-            <div class="feature">
-              <div class="feature-number">4</div>
-              <div>
-                <h3>Salida regulable</h3>
-                <p>La salida se conecta a borneras para alimentar circuitos externos de baja potencia.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="diagram">
-          <h3>Diagrama por bloques</h3>
-
-          <div class="flow">
-            <div class="flow-item">
-              <strong>Fuente ATX</strong>
-              <span>Entrada base 12 V DC</span>
-            </div>
-            <div class="arrow-down">↓</div>
-
-            <div class="flow-item">
-              <strong>Protección y conexión</strong>
-              <span>Interruptor, fusible y GND común</span>
-            </div>
-            <div class="arrow-down">↓</div>
-
-            <div class="flow-item">
-              <strong>Regulador LM317</strong>
-              <span>Control lineal del voltaje</span>
-            </div>
-            <div class="arrow-down">↓</div>
-
-            <div class="flow-item">
-              <strong>Potenciómetro</strong>
-              <span>Ajuste manual de salida</span>
-            </div>
-            <div class="arrow-down">↓</div>
-
-            <div class="flow-item">
-              <strong>Salida DC regulable</strong>
-              <span>Para circuitos electrónicos</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section specs" id="especificaciones">
-      <div class="container">
-        <div class="section-title">
-          <span>Ficha técnica</span>
-          <h2>Especificaciones preliminares del proyecto</h2>
-          <p>
-            Los valores finales deben confirmarse con mediciones reales durante las pruebas del circuito.
-          </p>
-        </div>
-
-        <table class="spec-table">
-          <tr>
-            <th>Nombre del proyecto</th>
-            <td>Fuente de Poder Regulable de Corriente Directa</td>
-          </tr>
-          <tr>
-            <th>Alimentación base</th>
-            <td>Fuente ATX de computadora</td>
-          </tr>
-          <tr>
-            <th>Entrada al regulador</th>
-            <td>12 V DC aproximados</td>
-          </tr>
-          <tr>
-            <th>Regulador principal</th>
-            <td>LM317</td>
-          </tr>
-          <tr>
-            <th>Control de salida</th>
-            <td>Potenciómetro de ajuste</td>
-          </tr>
-          <tr>
-            <th>Salida esperada</th>
-            <td>Voltaje DC regulable menor que la entrada disponible</td>
-          </tr>
-          <tr>
-            <th>Medición preliminar</th>
-            <td>9.58 V en una condición de prueba</td>
-          </tr>
-          <tr>
-            <th>Aplicación</th>
-            <td>Prácticas educativas, pruebas de circuitos y prototipos de baja potencia</td>
-          </tr>
-        </table>
-      </div>
-    </section>
-
-    <section class="section" id="materiales">
-      <div class="container">
-        <div class="section-title">
-          <span>Componentes</span>
-          <h2>Materiales principales</h2>
-          <p>
-            El montaje puede realizarse primero en protoboard y luego trasladarse a placa perforada o caja de presentación.
-          </p>
-        </div>
-
-        <div class="materials-grid">
-          <div class="material">
-            <strong>Fuente ATX</strong>
-            <span>Entrega 12 V DC como alimentación base.</span>
-          </div>
-          <div class="material">
-            <strong>LM317</strong>
-            <span>Regulador ajustable de voltaje positivo.</span>
-          </div>
-          <div class="material">
-            <strong>Potenciómetro</strong>
-            <span>Permite variar el voltaje de salida.</span>
-          </div>
-          <div class="material">
-            <strong>Resistencias</strong>
-            <span>Forman la red de ajuste y limitan corriente.</span>
-          </div>
-          <div class="material">
-            <strong>Capacitores</strong>
-            <span>Ayudan a estabilizar entrada y salida.</span>
-          </div>
-          <div class="material">
-            <strong>Disipador</strong>
-            <span>Reduce temperatura del regulador.</span>
-          </div>
-          <div class="material">
-            <strong>Borneras</strong>
-            <span>Facilitan conexión de salida positiva y negativa.</span>
-          </div>
-          <div class="material">
-            <strong>Voltímetro</strong>
-            <span>Opcional para mostrar el voltaje de salida.</span>
-          </div>
-          <div class="material">
-            <strong>Interruptor</strong>
-            <span>Controla el encendido general.</span>
-          </div>
-          <div class="material">
-            <strong>Fusible</strong>
-            <span>Protección básica ante sobrecorriente.</span>
-          </div>
-          <div class="material">
-            <strong>Cables</strong>
-            <span>Conexiones internas del montaje.</span>
-          </div>
-          <div class="material">
-            <strong>Caja/base</strong>
-            <span>Presentación física del proyecto.</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="avance">
-      <div class="container">
-        <div class="section-title">
-          <span>Avance físico</span>
-          <h2>Evidencia del desarrollo</h2>
-          <p>
-            Esta sección está preparada para reemplazar los recuadros por fotografías reales del montaje, mediciones y presentación final.
-          </p>
-        </div>
-
-        <div class="gallery">
-          <div class="gallery-item large">
-            <h3>Montaje inicial en protoboard</h3>
-          </div>
-          <div class="gallery-item">
-            <h3>Medición con multímetro</h3>
-          </div>
-          <div class="gallery-item">
-            <h3>Fuente ATX utilizada</h3>
-          </div>
-          <div class="gallery-item">
-            <h3>Regulador y disipador</h3>
-          </div>
-          <div class="gallery-item">
-            <h3>Caja o base final</h3>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="seguridad">
-      <div class="container">
-        <div class="section-title">
-          <span>Recomendaciones</span>
-          <h2>Buenas prácticas de construcción</h2>
-          <p>
-            Una fuente regulable debe funcionar de forma ordenada, medible y segura.
-          </p>
-        </div>
-
-        <div class="safety-grid">
-          <div class="safety">
-            <div class="safety-icon">🧯</div>
-            <div>
-              <h3>Evitar cortocircuitos</h3>
-              <p>Revisar continuidad entre positivo y tierra antes de energizar el circuito.</p>
-            </div>
-          </div>
-
-          <div class="safety">
-            <div class="safety-icon">🌡️</div>
-            <div>
-              <h3>Controlar temperatura</h3>
-              <p>Usar disipador en el LM317 y no exigir más corriente de la permitida.</p>
-            </div>
-          </div>
-
-          <div class="safety">
-            <div class="safety-icon">🧪</div>
-            <div>
-              <h3>Medir antes de conectar</h3>
-              <p>Verificar el voltaje de salida con multímetro antes de alimentar otro circuito.</p>
-            </div>
-          </div>
-
-          <div class="safety">
-            <div class="safety-icon">🔒</div>
-            <div>
-              <h3>Aislar conexiones</h3>
-              <p>Proteger terminales, cables y uniones soldadas para evitar fallas durante la demostración.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="cta">
-      <div class="container">
-        <h2>Fuente regulable para aprender, probar y construir</h2>
-        <p>
-          Este proyecto demuestra cómo una fuente ATX puede convertirse en una herramienta práctica de laboratorio
-          mediante una etapa de regulación analógica basada en LM317.
+<!-- ============== DESCRIPCIÓN ============== -->
+<section class="section" id="descripcion">
+  <div class="container">
+    <div class="description-grid">
+      <div class="reveal">
+        <span class="section-tag">Acerca del proyecto</span>
+        <h2 class="section-title">Una fuente fija convertida en una herramienta versátil</h2>
+        <p class="section-subtitle">
+          El proyecto consiste en aprovechar una <strong>fuente ATX</strong> de
+          computadora como alimentación base, tomando su salida fija de
+          <strong>12V DC</strong> y transformándola, mediante una etapa
+          reguladora con <strong>LM317</strong>, en una salida de voltaje
+          ajustable. El resultado es una fuente útil para alimentar circuitos
+          de baja potencia con un nivel de tensión controlable.
         </p>
-        <a href="#inicio" class="btn btn-primary" style="background:white;color:var(--primary-dark);">Volver al inicio</a>
+        <p style="color:var(--c-text-soft);font-size:.96rem">
+          Está pensada como una herramienta práctica para el laboratorio:
+          permite probar circuitos con distintos niveles de voltaje, comprobar
+          comportamientos de componentes y reforzar conceptos de regulación,
+          medición y disipación térmica trabajados en el curso.
+        </p>
       </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container footer-content">
-      <p><strong>Autor:</strong> Roberto Alejandro Iguardia Rosales</p>
-      <p><strong>Curso:</strong> Electrónica Analógica</p>
-      <p><strong>Docente:</strong> MSc. Edgar N. Carrera</p>
+      <div class="reveal">
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">⚡</div>
+            <div class="feature-text">
+              <h4>Alimentación reaprovechada</h4>
+              <p>Utiliza una fuente ATX como base estable de 12V DC, dándole una segunda vida útil.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🎛️</div>
+            <div class="feature-text">
+              <h4>Salida ajustable</h4>
+              <p>El LM317 junto con un potenciómetro permiten variar el voltaje de salida de forma continua.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🔬</div>
+            <div class="feature-text">
+              <h4>Uso académico</h4>
+              <p>Ideal para prácticas de laboratorio, pruebas de circuitos y aprendizaje de electrónica analógica.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🛡️</div>
+            <div class="feature-text">
+              <h4>Diseño seguro</h4>
+              <p>Incluye disipador, fusible e interruptor para garantizar una operación protegida.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  </footer>
+  </div>
+</section>
 
-  <script>
-    const menuBtn = document.getElementById("menuBtn");
-    const menu = document.getElementById("menu");
+<!-- ============== FUNCIONAMIENTO ============== -->
+<section class="section" id="funcionamiento" style="background:#fff">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Funcionamiento</span>
+      <h2 class="section-title">Etapas del sistema</h2>
+      <p class="section-subtitle">
+        El sistema convierte una alimentación fija en una salida variable
+        mediante una serie de etapas conectadas en cascada. Cada bloque
+        cumple una función específica dentro del proceso de regulación.
+      </p>
+    </div>
 
-    menuBtn.addEventListener("click", () => {
-      menu.classList.toggle("open");
-    });
+    <!-- Diagrama por bloques -->
+    <div class="diagram reveal">
+      <div class="blocks">
+        <div class="block">
+          <div class="block-icon">⚡</div>
+          <div class="block-title">Fuente ATX</div>
+          <div class="block-sub">Alimentación base</div>
+        </div>
+        <div class="arrow-block">→</div>
+        <div class="block">
+          <div class="block-icon">12V</div>
+          <div class="block-title">Entrada DC</div>
+          <div class="block-sub">12V continuos</div>
+        </div>
+        <div class="arrow-block">→</div>
+        <div class="block">
+          <div class="block-icon">IC</div>
+          <div class="block-title">LM317</div>
+          <div class="block-sub">Regulador</div>
+        </div>
+        <div class="arrow-block">→</div>
+        <div class="block">
+          <div class="block-icon">Ω</div>
+          <div class="block-title">Potenciómetro</div>
+          <div class="block-sub">Ajuste fino</div>
+        </div>
+        <div class="arrow-block">→</div>
+        <div class="block">
+          <div class="block-icon">≡</div>
+          <div class="block-title">Capacitores</div>
+          <div class="block-sub">Estabilidad</div>
+        </div>
+        <div class="arrow-block">→</div>
+        <div class="block">
+          <div class="block-icon">+−</div>
+          <div class="block-title">Salida DC</div>
+          <div class="block-sub">Regulable</div>
+        </div>
+      </div>
+    </div>
 
-    document.querySelectorAll("nav a").forEach(link => {
-      link.addEventListener("click", () => {
-        menu.classList.remove("open");
-      });
-    });
+    <div class="description-grid reveal" style="margin-top:48px">
+      <div>
+        <h3 style="font-size:1.3rem;font-weight:700;color:var(--c-primary);margin-bottom:14px">
+          ¿Qué hace cada etapa?
+        </h3>
+        <p style="color:var(--c-text-soft);margin-bottom:14px">
+          La <strong>fuente ATX</strong> entrega una salida fija y estable de
+          12V DC, que sirve como alimentación principal del circuito regulador.
+          Esta tensión llega al integrado <strong>LM317</strong>, que es el
+          corazón del sistema: un regulador lineal ajustable capaz de entregar
+          una salida controlada según las resistencias y el potenciómetro
+          conectados a su pin de ajuste.
+        </p>
+        <p style="color:var(--c-text-soft)">
+          Los <strong>capacitores</strong> filtran ruido y mejoran la
+          estabilidad de la salida, mientras que el <strong>disipador</strong>
+          mantiene al LM317 dentro de un rango térmico seguro durante la
+          operación continua.
+        </p>
+      </div>
+      <div>
+        <div class="card" style="background:linear-gradient(135deg,#0a1f3d,#102a4f);color:#fff;border:none">
+          <h4 style="color:var(--c-cyan);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px">
+            Fórmula de salida (LM317)
+          </h4>
+          <div style="font-family:'Courier New',monospace;font-size:1.4rem;color:var(--c-display);text-shadow:0 0 12px var(--c-display-glow);margin-bottom:14px;letter-spacing:.02em">
+            V<sub>out</sub> = 1.25 × (1 + R2/R1)
+          </div>
+          <p style="color:#cbd5e1;font-size:.9rem;line-height:1.6">
+            Donde <strong>R1</strong> es una resistencia fija y <strong>R2</strong>
+            corresponde al potenciómetro. Variar R2 cambia la tensión de salida
+            de forma continua, dentro del rango permitido por el integrado.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    const voltages = ["01.25V", "03.30V", "05.00V", "09.58V", "11.20V"];
-    let index = 0;
-    const voltageDisplay = document.getElementById("voltageDisplay");
+<!-- ============== ESPECIFICACIONES ============== -->
+<section class="section" id="especificaciones">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Especificaciones</span>
+      <h2 class="section-title">Datos técnicos preliminares</h2>
+      <p class="section-subtitle">
+        Características del prototipo en su etapa actual de avance.
+        Los valores podrán refinarse al completar la calibración final.
+      </p>
+    </div>
 
-    setInterval(() => {
-      index = (index + 1) % voltages.length;
-      voltageDisplay.textContent = voltages[index];
-    }, 1800);
-  </script>
+    <div class="specs-grid reveal">
+      <div class="spec-card">
+        <div class="spec-label">Alimentación base</div>
+        <div class="spec-value">Fuente ATX</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Entrada al regulador</div>
+        <div class="spec-value">12<span class="unit">V DC</span></div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Regulador principal</div>
+        <div class="spec-value">LM317</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Control de salida</div>
+        <div class="spec-value">Potenciómetro</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Tipo de salida</div>
+        <div class="spec-value">DC<span class="unit">Regulable</span></div>
+      </div>
+      <div class="spec-card highlight">
+        <div class="spec-label">Medición preliminar</div>
+        <div class="spec-value">9.58<span class="unit" style="color:var(--c-display)">V</span></div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Aplicación</div>
+        <div class="spec-value">Educativa</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Uso recomendado</div>
+        <div class="spec-value">Laboratorio</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== MATERIALES ============== -->
+<section class="section" id="materiales" style="background:#fff">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Materiales</span>
+      <h2 class="section-title">Lista de componentes</h2>
+      <p class="section-subtitle">
+        Componentes utilizados en el armado del prototipo. La selección busca
+        un balance entre disponibilidad local, costo y desempeño técnico.
+      </p>
+    </div>
+
+    <div class="materials-grid reveal">
+      <div class="material">
+        <div class="material-icon">⚡</div>
+        <div class="material-name">Fuente ATX</div>
+        <div class="material-num">01</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">🔌</div>
+        <div class="material-name">LM317</div>
+        <div class="material-num">02</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">🎛️</div>
+        <div class="material-name">Potenciómetro</div>
+        <div class="material-num">03</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">Ω</div>
+        <div class="material-name">Resistencias</div>
+        <div class="material-num">04</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">≡</div>
+        <div class="material-name">Capacitores</div>
+        <div class="material-num">05</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">🌡️</div>
+        <div class="material-name">Disipador</div>
+        <div class="material-num">06</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">⏻</div>
+        <div class="material-name">Interruptor</div>
+        <div class="material-num">07</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">🛡️</div>
+        <div class="material-name">Fusible</div>
+        <div class="material-num">08</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">📍</div>
+        <div class="material-name">Borneras</div>
+        <div class="material-num">09</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">🔗</div>
+        <div class="material-name">Cables</div>
+        <div class="material-num">10</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">▦</div>
+        <div class="material-name">Protoboard / PCB</div>
+        <div class="material-num">11</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">📟</div>
+        <div class="material-name">Voltímetro digital</div>
+        <div class="material-num">12</div>
+      </div>
+      <div class="material">
+        <div class="material-icon">📦</div>
+        <div class="material-name">Caja / Base</div>
+        <div class="material-num">13</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== AVANCE FÍSICO ============== -->
+<section class="section" id="avance">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Avance físico</span>
+      <h2 class="section-title">Galería del proyecto</h2>
+      <p class="section-subtitle">
+        Espacios reservados para fotografías reales del avance del proyecto.
+        Cada bloque representa una etapa documentada del proceso de armado
+        y será reemplazado por imágenes reales conforme avance la construcción.
+      </p>
+    </div>
+
+    <div class="gallery reveal">
+      <div class="gallery-item">
+        <div class="gallery-icon">🛠️</div>
+        <div class="gallery-label">Montaje inicial</div>
+        <div class="gallery-hint">Espacio reservado para foto real</div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-icon">📟</div>
+        <div class="gallery-label">Medición con multímetro</div>
+        <div class="gallery-hint">Espacio reservado para foto real</div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-icon">⚡</div>
+        <div class="gallery-label">Fuente ATX</div>
+        <div class="gallery-hint">Espacio reservado para foto real</div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-icon">🔌</div>
+        <div class="gallery-label">Regulador LM317</div>
+        <div class="gallery-hint">Espacio reservado para foto real</div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-icon">🎯</div>
+        <div class="gallery-label">Presentación final</div>
+        <div class="gallery-hint">Espacio reservado para foto real</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SEGURIDAD ============== -->
+<section class="section" id="seguridad" style="background:#fff">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Seguridad</span>
+      <h2 class="section-title">Recomendaciones de uso</h2>
+      <p class="section-subtitle">
+        Buenas prácticas para operar la fuente regulable de manera segura,
+        proteger los componentes y prolongar su vida útil.
+      </p>
+    </div>
+
+    <div class="safety-grid reveal">
+      <div class="safety-card">
+        <div class="safety-icon">⚠</div>
+        <div class="safety-text">
+          <h4>Verificar polaridad</h4>
+          <p>Confirmar siempre las terminales positiva y negativa antes de conectar cualquier carga.</p>
+        </div>
+      </div>
+      <div class="safety-card">
+        <div class="safety-icon">✕</div>
+        <div class="safety-text">
+          <h4>Evitar cortocircuitos</h4>
+          <p>Mantener separadas las puntas de salida y revisar el cableado antes de energizar.</p>
+        </div>
+      </div>
+      <div class="safety-card">
+        <div class="safety-icon">🌡</div>
+        <div class="safety-text">
+          <h4>Usar disipador</h4>
+          <p>El LM317 debe contar siempre con disipador de calor para evitar daño por sobrecalentamiento.</p>
+        </div>
+      </div>
+      <div class="safety-card">
+        <div class="safety-icon">📟</div>
+        <div class="safety-text">
+          <h4>Medir antes de conectar</h4>
+          <p>Verificar el voltaje de salida con un multímetro antes de conectar circuitos sensibles.</p>
+        </div>
+      </div>
+      <div class="safety-card">
+        <div class="safety-icon">A</div>
+        <div class="safety-text">
+          <h4>No exceder corriente</h4>
+          <p>Respetar la corriente máxima permitida por el LM317 para evitar fallas térmicas o eléctricas.</p>
+        </div>
+      </div>
+      <div class="safety-card">
+        <div class="safety-icon">⊕</div>
+        <div class="safety-text">
+          <h4>Aislar conexiones</h4>
+          <p>Usar termofit o cinta aislante en empalmes para prevenir contactos accidentales.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== CONCLUSIÓN ============== -->
+<section class="section">
+  <div class="container">
+    <div class="conclusion reveal">
+      <div class="conclusion-content">
+        <span class="section-tag">Conclusión</span>
+        <h2>Aplicando los principios de la electrónica analógica</h2>
+        <p>
+          Este proyecto integra de manera práctica varios pilares de la
+          electrónica analógica: <strong>regulación de voltaje</strong>,
+          <strong>medición</strong>, <strong>disipación térmica</strong> y
+          <strong>uso responsable de componentes electrónicos</strong>. Más
+          allá de obtener una fuente funcional, el ejercicio refuerza el
+          razonamiento de diseño y la lectura de hojas técnicas.
+        </p>
+        <p>
+          La fuente regulable resultante no solo es una herramienta útil para
+          el laboratorio, sino también un punto de partida para futuras
+          mejoras: protección por sobrecorriente, instrumentación con
+          voltímetro y amperímetro digital, e incluso etapas de regulación
+          conmutada para mayor eficiencia.
+        </p>
+        <div class="keywords">
+          <span class="keyword">Regulación lineal</span>
+          <span class="keyword">LM317</span>
+          <span class="keyword">Fuente ATX</span>
+          <span class="keyword">Medición</span>
+          <span class="keyword">Disipación térmica</span>
+          <span class="keyword">Laboratorio</span>
+          <span class="keyword">Diseño aplicado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <div class="brand-logo"><span>FP</span></div>
+          <div>
+            <strong>Fuente Regulable DC</strong>
+            <small>Proyecto académico • 2026</small>
+          </div>
+        </div>
+        <p class="footer-desc">
+          Diseño y construcción de una fuente de poder regulable de corriente
+          directa, basada en una fuente ATX y un regulador LM317, como parte
+          del curso de Electrónica Analógica.
+        </p>
+      </div>
+      <div>
+        <h5>Información académica</h5>
+        <div class="footer-info">
+          <div><span>Carnet</span>6990-25-6804</div>
+          <div><span>Autor</span>Roberto Alejandro<br>Iguardia Rosales</div>
+          <div><span>Curso</span>Electrónica Analógica</div>
+        </div>
+      </div>
+      <div>
+        <h5>Universidad</h5>
+        <div class="footer-info">
+          <div><span>Docente</span>MSc. Edgar N. Carrera</div>
+          <div><span>Institución</span>Universidad Mariano<br>Gálvez de Guatemala</div>
+          <div><span>Año</span>2026</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 — Roberto Alejandro Iguardia Rosales</div>
+      <div>Universidad Mariano Gálvez de Guatemala · UMG</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ====== MENÚ MÓVIL ====== */
+const navToggle = document.getElementById('navToggle');
+const navMenu = document.getElementById('navMenu');
+navToggle.addEventListener('click', () => {
+  navToggle.classList.toggle('active');
+  navMenu.classList.toggle('active');
+});
+// Cerrar menú al hacer clic en un enlace
+navMenu.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => {
+    navToggle.classList.remove('active');
+    navMenu.classList.remove('active');
+  });
+});
+
+/* ====== NAVBAR CON SCROLL ====== */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 20) navbar.classList.add('scrolled');
+  else navbar.classList.remove('scrolled');
+});
+
+/* ====== ANIMACIÓN DEL VOLTÍMETRO DIGITAL ======
+   Cicla entre los valores especificados simulando ajustes
+   del potenciómetro de la fuente regulable. */
+const voltageValues = ['1.25', '3.30', '5.00', '9.58', '11.20'];
+const voltageNum = document.getElementById('voltageNum');
+const voltageEl = document.getElementById('voltage');
+let vIndex = 3; // Iniciar en 9.58V (medición preliminar)
+
+function cycleVoltage() {
+  voltageEl.style.opacity = '0.25';
+  setTimeout(() => {
+    vIndex = (vIndex + 1) % voltageValues.length;
+    voltageNum.textContent = voltageValues[vIndex];
+    voltageEl.style.opacity = '1';
+  }, 220);
+}
+setInterval(cycleVoltage, 2200);
+
+/* ====== ANIMACIÓN DE ENTRADA AL HACER SCROLL ====== */
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => io.observe(el));
+
+/* ====== ENLACES INTERNOS SUAVES (compatibilidad extra) ====== */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
 </body>
 </html>
