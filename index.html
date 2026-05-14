@@ -460,14 +460,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
     0 8px 20px rgba(0,0,0,.5),
     inset 0 2px 4px rgba(255,255,255,.1),
     inset 0 -4px 8px rgba(0,0,0,.4);
-  transform:rotate(-30deg);
-  animation:knobTurn 8s ease-in-out infinite;
+  transform:rotate(50deg);
+  cursor:grab;
+  touch-action:none;
 }
-@keyframes knobTurn{
-  0%,100%{transform:rotate(-50deg)}
-  25%{transform:rotate(20deg)}
-  50%{transform:rotate(60deg)}
-  75%{transform:rotate(-10deg)}
+.knob.grabbing{
+  cursor:grabbing;
 }
 .knob::before{
   content:"";
@@ -550,6 +548,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
   display:flex;
   align-items:center;
   gap:10px;
+  cursor:pointer;
+  user-select:none;
 }
 .switch{
   width:42px;height:22px;
@@ -557,6 +557,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
   border-radius:999px;
   position:relative;
   border:1px solid rgba(74,222,128,.3);
+  transition:background 0.3s, border-color 0.3s;
 }
 .switch::after{
   content:"";
@@ -566,18 +567,48 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
   background:var(--c-display);
   border-radius:50%;
   box-shadow:0 0 8px var(--c-display-glow);
+  transition:transform 0.3s cubic-bezier(.4,0,.2,1), background 0.3s, box-shadow 0.3s;
 }
 .power-text{
   font-size:.7rem;
   color:var(--c-display);
   font-weight:700;
   letter-spacing:.12em;
+  transition:color 0.3s;
 }
 .lm317-badge{
   font-size:.6rem;
   color:#64748b;
   letter-spacing:.2em;
   font-family:'Courier New',monospace;
+}
+
+/* ====== ESTADOS DEL DISPOSITIVO (OFF) ====== */
+.device.is-off .switch {
+  background: rgba(239,68,68,.15);
+  border-color: rgba(239,68,68,.3);
+}
+.device.is-off .switch::after {
+  background: var(--c-danger);
+  box-shadow: 0 0 8px rgba(239,68,68,.5);
+  transform: translateX(-20px);
+}
+.device.is-off .power-text {
+  color: var(--c-danger);
+}
+.device.is-off .voltage-value {
+  color: #1e293b;
+  text-shadow: none;
+}
+.device.is-off .voltage-unit {
+  color: #1e293b;
+}
+.device.is-off .display-mini {
+  color: #1e293b;
+}
+.device.is-off .knob::before {
+  background: #475569;
+  box-shadow: none;
 }
 
 /* ====== TARJETAS ====== */
@@ -1739,23 +1770,95 @@ window.addEventListener('scroll', () => {
   else navbar.classList.remove('scrolled');
 });
 
-/* ====== ANIMACIÓN DEL VOLTÍMETRO DIGITAL ======
-   Cicla entre los valores especificados simulando ajustes
-   del potenciómetro de la fuente regulable. */
-const voltageValues = ['1.25', '3.30', '5.00', '9.58', '11.20'];
+/* ====== SIMULADOR INTERACTIVO DEL VOLTÍMETRO ====== */
+const knob = document.querySelector('.knob');
 const voltageNum = document.getElementById('voltageNum');
-const voltageEl = document.getElementById('voltage');
-let vIndex = 3; // Iniciar en 9.58V (medición preliminar)
+const deviceEl = document.querySelector('.device');
+const powerBtn = document.querySelector('.power-switch');
+const powerText = document.querySelector('.power-text');
 
-function cycleVoltage() {
-  voltageEl.style.opacity = '0.25';
-  setTimeout(() => {
-    vIndex = (vIndex + 1) % voltageValues.length;
-    voltageNum.textContent = voltageValues[vIndex];
-    voltageEl.style.opacity = '1';
-  }, 220);
+let isPowerOn = true;
+let isDragging = false;
+let startY = 0;
+let currentAngle = 50; 
+const minAngle = -145; // Límite inferior (~1.25V)
+const maxAngle = 145;  // Límite superior (~12.00V)
+const minVoltage = 1.25;
+const maxVoltage = 12.00;
+
+// Inicializa la pantalla
+updateVoltageDisplay(currentAngle);
+
+// Funcionalidad del botón de encendido
+powerBtn.addEventListener('click', () => {
+  isPowerOn = !isPowerOn;
+  if (isPowerOn) {
+    deviceEl.classList.remove('is-off');
+    powerText.textContent = 'ON';
+    updateVoltageDisplay(currentAngle);
+  } else {
+    deviceEl.classList.add('is-off');
+    powerText.textContent = 'OFF';
+    voltageNum.textContent = '0.00';
+  }
+});
+
+function updateVoltageDisplay(angle) {
+  // Mapear el ángulo de rotación al rango de voltaje
+  let ratio = (angle - minAngle) / (maxAngle - minAngle);
+  let voltage = minVoltage + ratio * (maxVoltage - minVoltage);
+  
+  // Limitar el voltaje a un rango realista
+  voltage = Math.max(minVoltage, Math.min(maxVoltage, voltage));
+  
+  // Actualizar la pantalla solo si está encendido
+  if (isPowerOn) {
+    voltageNum.textContent = voltage.toFixed(2);
+  }
 }
-setInterval(cycleVoltage, 2200);
+
+function startDrag(e) {
+  isDragging = true;
+  knob.classList.add('grabbing');
+  startY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+  e.preventDefault(); 
+}
+
+function onDrag(e) {
+  if (!isDragging) return;
+  const currentY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+  const deltaY = startY - currentY; // Mover hacia arriba incrementa el ángulo
+  
+  // Incrementar el ángulo relativo al movimiento para mayor fluidez
+  currentAngle += deltaY * 2.5; 
+  
+  // Restringir el ángulo entre minAngle y maxAngle
+  currentAngle = Math.max(minAngle, Math.min(maxAngle, currentAngle));
+  
+  // Actualizar posición de inicio para movimiento continuo
+  startY = currentY;
+  
+  // Aplicar rotación
+  knob.style.transform = `rotate(${currentAngle}deg)`;
+  
+  // Actualizar el número en la pantalla
+  updateVoltageDisplay(currentAngle);
+}
+
+function stopDrag() {
+  isDragging = false;
+  knob.classList.remove('grabbing');
+}
+
+// Listeners para ratón
+knob.addEventListener('mousedown', startDrag);
+window.addEventListener('mousemove', onDrag);
+window.addEventListener('mouseup', stopDrag);
+
+// Listeners para pantallas táctiles (móviles)
+knob.addEventListener('touchstart', startDrag, {passive: false});
+window.addEventListener('touchmove', onDrag, {passive: false});
+window.addEventListener('touchend', stopDrag);
 
 /* ====== ANIMACIÓN DE ENTRADA AL HACER SCROLL ====== */
 const reveals = document.querySelectorAll('.reveal');
